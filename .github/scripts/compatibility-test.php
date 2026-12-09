@@ -43,19 +43,20 @@ foreach (LANES as $lane) {
     $adoption = str_starts_with($lane, 'adoption-');
     $native1 = str_starts_with($lane, 'native1-');
     $core028 = str_contains($lane, '-028');
+    $core029 = str_contains($lane, '-029');
     $isCandidate = $adoption || $native1;
     $minor = isset(HISTORICAL[$lane]) ? substr($lane, 5) : ($lane === 'lowest' ? '0.19' : '0.25');
     [$coreRef, $aiVersion, $aiConstraint] = $adoption
         ? [CANDIDATE_REF, '0.11.2', '^0.11.2']
         : $published[$minor];
     if ($native1) {
-        [$coreRef, $aiVersion, $aiConstraint] = [$core028 ? NATIVE1_CANDIDATE_028_REF : NATIVE1_CANDIDATE_REF, '1.0.0', '^1.0'];
+        [$coreRef, $aiVersion, $aiConstraint] = [$core029 ? NATIVE1_CANDIDATE_029_REF : ($core028 ? NATIVE1_CANDIDATE_028_REF : NATIVE1_CANDIDATE_REF), '1.0.0', '^1.0'];
     }
     $candidate['require']['laravel/ai'] = $aiConstraint;
     $set = packages([
-        package(CORE, $native1 ? ($core028 ? '0.28.0' : '0.27.0') : ($adoption ? '0.26.0' : 'v'.$minor.'.0'), $coreRef),
+        package(CORE, $native1 ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : '0.27.0')) : ($adoption ? '0.26.0' : 'v'.$minor.'.0'), $coreRef),
         package('laravel/ai', 'v'.$aiVersion, $native1 ? NATIVE1_AI_MINIMUM_REF : ($adoption ? AI_MINIMUM_REF : str_repeat('a', 40))),
-        package('laravel/framework', 'v13.16.0', str_repeat('b', 40)),
+        package('laravel/framework', $core029 ? 'v13.44.1' : 'v13.16.0', str_repeat('b', 40)),
         package('laravel/mcp', 'v1.0.0', MCP_MINIMUM_REF),
     ]);
     $set[CORE]['require']['laravel/ai'] = $aiConstraint;
@@ -162,7 +163,7 @@ foreach (LANES as $lane) {
     rejects(fn () => verify($set, $differentInstalled, $lane), 'valid installed package differs from lock');
     $controls++;
     foreach ([CORE, 'laravel/ai', 'laravel/mcp'] as $name) {
-        if (($name === CORE && ($lane === 'lowest' || isset(HISTORICAL[$lane]))) || ($name === 'laravel/ai' && ! in_array($lane, ['adoption-minimum', 'native1-minimum', 'native1-028-minimum'], true)) || ($name === 'laravel/mcp' && ! in_array($lane, ['native1-minimum', 'native1-028-minimum'], true))) {
+        if (($name === CORE && ($lane === 'lowest' || isset(HISTORICAL[$lane]))) || ($name === 'laravel/ai' && ! in_array($lane, ['adoption-minimum', 'native1-minimum', 'native1-028-minimum', 'native1-029-minimum'], true)) || ($name === 'laravel/mcp' && ! in_array($lane, ['native1-minimum', 'native1-028-minimum', 'native1-029-minimum'], true))) {
             continue;
         }
         $bad = $set;
@@ -173,6 +174,16 @@ foreach (LANES as $lane) {
     if ($core028) {
         $bad = $set;
         $bad[CORE] = array_replace($set[CORE], package(CORE, '0.27.0', NATIVE1_CANDIDATE_REF));
+        rejects(fn () => verify($bad, $bad, $lane), 'previous native core generation');
+        $controls++;
+    }
+    if ($core029) {
+        $bad = $set;
+        $bad['laravel/framework']['version'] = 'v13.44.0';
+        rejects(fn () => verify($bad, $bad, $lane), 'Laravel below the core 0.29 floor');
+        $controls++;
+        $bad = $set;
+        $bad[CORE] = array_replace($set[CORE], package(CORE, '0.28.0', NATIVE1_CANDIDATE_028_REF));
         rejects(fn () => verify($bad, $bad, $lane), 'previous native core generation');
         $controls++;
     }
