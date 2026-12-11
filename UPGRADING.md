@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.3.x to 0.4.0 (unreleased)
+
+Update `laravel/mcp` to `^1.2.1` for the OAuth redirect and MCP client SSRF
+fixes. If you use Laravel Swarm 0.29, update Laravel to 13.46.0 or later in
+the 13.x line as well.
+
 ## 0.1.x to 0.2.0
 
 This minor requires official `laravel/mcp ^1.0`; native MCP 0.8 is no longer

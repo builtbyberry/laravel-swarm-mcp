@@ -4,12 +4,12 @@
 
 ### Added
 
-- Add Laravel Swarm `^0.29` compatibility (durable real-time dispatch and relay cost) while retaining `^0.19` through `^0.28`. Core 0.29 itself requires Laravel 13.44.1 or later; this companion's own `illuminate/*` constraints are unchanged.
-- Add PHP 8.4/8.5 minimum/current `native1-029` lanes pinning the frozen v0.29 core candidate (`22d76f3`) with native AI 1.x and MCP `^1.0`, alongside the twenty retained runtime lanes (twenty-four overall). Adds discriminating controls that reject a v0.28 core, and a Laravel below 13.44.1, on the v0.29 lane.
+- Add Laravel Swarm `^0.29` compatibility (durable real-time dispatch and relay cost) while retaining `^0.19` through `^0.28`. Core 0.29 requires Laravel 13.46.0 or later in the 13.x line.
+- Add PHP 8.4/8.5 minimum/current `native1-029` lanes pinning the frozen v0.29 core candidate (`4bb1dc3`) with native AI 1.x and MCP `^1.2.1`, alongside the twenty retained runtime lanes (twenty-four overall). The guards reject a v0.28 core or Laravel below 13.46.0 on the v0.29 lanes.
 
 ### Changed
 
-- No runtime, MCP-contract, or schema change; additive dependency-compatibility only.
+- Require `laravel/mcp ^1.2.1` for fixes to OAuth redirects (PKSA-5q4v-xk3h-245g), OAuth discovery SSRF and credential exposure (PKSA-88pq-9bwm-q4nh), and redirect-based SSRF (PKSA-dy2g-9q4m-kp74).
 
 ## v0.3.0 - 2026-10-06
 

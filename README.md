@@ -24,8 +24,8 @@ ciphertext or a failed read.
 ## Requirements
 
 - PHP `^8.4`
-- `builtbyberry/laravel-swarm` `^0.19` through `^0.29`
-- `laravel/mcp` `^1.0`
+- `builtbyberry/laravel-swarm` `^0.19` through `^0.29` (core 0.29 requires Laravel 13.46.0 or later in the 13.x line)
+- `laravel/mcp` `^1.2.1`. Version 1.2.1 is the first release clear of the OAuth redirect and MCP client SSRF advisories PKSA-5q4v-xk3h-245g, PKSA-88pq-9bwm-q4nh and PKSA-dy2g-9q4m-kp74.
 
 Version 0.2 requires native Laravel MCP 1.x. See [Upgrading](UPGRADING.md) for
 the dependency and client protocol change. The six read-only resources retain
@@ -143,9 +143,9 @@ v0.2.0 compatibility work was validated against pinned core `v0.26.0` / AI
 stable dependencies. v0.3.0 extends this to the frozen core `v0.28.0` candidate
 (`269f749`, release/v0.28.0) with native AI 1.x, adding two `native1-028` lanes
 for twenty runtime lanes overall. v0.4.0 adds the frozen core `v0.29.0` candidate
-(`22d76f3`, release/v0.29.0) with native AI 1.x, adding two `native1-029` lanes
+(`4bb1dc3`, release/v0.29.0) with native AI 1.x, adding two `native1-029` lanes
 for twenty-four runtime lanes overall. All runtime
-lanes use native MCP `^1.0`; the existing branch-naming gate remains. Tests exercise
+lanes use native MCP `^1.2.1`. Tests exercise
 authenticated native HTTP discovery, exact primitive inventory, all six resource
 reads, protocol errors and guest rejection. See [native MCP compatibility
 evidence](docs/native-mcp-1-compatibility.md) for source pins and reproduction.

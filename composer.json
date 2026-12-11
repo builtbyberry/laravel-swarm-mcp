@@ -21,7 +21,7 @@
         "builtbyberry/laravel-swarm": "^0.19 || ^0.20 || ^0.21 || ^0.22 || ^0.23 || ^0.24 || ^0.25 || ^0.26 || ^0.27 || ^0.28 || ^0.29",
         "illuminate/contracts": "^13.0",
         "illuminate/support": "^13.0",
-        "laravel/mcp": "^1.0",
+        "laravel/mcp": "^1.2.1",
         "spatie/laravel-package-tools": "^1.16"
     },
     "require-dev": {
