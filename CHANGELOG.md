@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.0 - unreleased
+
+### Added
+
+- Add Laravel Swarm `^0.29` compatibility (durable real-time dispatch and relay cost) while retaining `^0.19` through `^0.28`. Core 0.29 requires Laravel 13.46.0 or later in the 13.x line.
+- Add PHP 8.4/8.5 minimum/current `native1-029` lanes pinning the frozen v0.29 core candidate (`4bb1dc3`) with native AI 1.x and MCP `^1.2.1`, alongside the twenty retained runtime lanes (twenty-four overall). The guards reject a v0.28 core or Laravel below 13.46.0 on the v0.29 lanes.
+
+### Changed
+
+- Require `laravel/mcp ^1.2.1` for fixes to OAuth redirects (PKSA-5q4v-xk3h-245g), OAuth discovery SSRF and credential exposure (PKSA-88pq-9bwm-q4nh), and redirect-based SSRF (PKSA-dy2g-9q4m-kp74).
+
 ## v0.3.0 - 2026-10-06
 
 ### Added
