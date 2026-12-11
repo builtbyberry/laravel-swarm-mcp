@@ -82,13 +82,13 @@ jobs:
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
 
-      # Pinned core 0.29 candidate (release/v0.29.0 HEAD d191246); native AI 1 line.
+      # Pinned core 0.29 candidate (release/v0.29.0 HEAD 4bb1dc3); native AI 1 line.
       - name: Prepare pinned core 0.29 candidate
         if: startsWith(matrix.dependencies, 'native1-029-')
         shell: bash
         run: |
           curl --fail --silent --show-error --location \
-            https://raw.githubusercontent.com/builtbyberry/laravel-swarm/d191246eef3793854ec0612190877b4cd1fdab27/composer.json \
+            https://raw.githubusercontent.com/builtbyberry/laravel-swarm/4bb1dc38ea39ce1f78a56220e4693359613fe281/composer.json \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
 

@@ -5,11 +5,12 @@ retains core `^0.19` through `^0.26`. v0.3.0 additionally adds core `^0.28`
 (native Laravel AI feature access), validated against the frozen core `v0.28.0`
 candidate `269f749102f8d4c525c12e5486c3f57893d78d6b` (release/v0.28.0) with the
 same native AI 1.x and MCP `^1.0` lines; no runtime, MCP-contract or schema change.
-v0.4.0 additionally adds core `^0.29` (durable real-time dispatch and relay cost),
-validated against the frozen core `v0.29.0` candidate
-`d191246eef3793854ec0612190877b4cd1fdab27` (release/v0.29.0) on the same lines;
-core 0.29 raises its own Laravel floor to 13.44.1, and this companion needs no
-runtime, MCP-contract or schema change for it.
+v0.4.0 adds core `^0.29` (durable real-time dispatch and relay cost) and requires
+`laravel/mcp ^1.2.1` across all supported core versions. This floor includes the
+OAuth redirect fix (PKSA-5q4v-xk3h-245g) and both MCP client SSRF fixes
+(PKSA-88pq-9bwm-q4nh and PKSA-dy2g-9q4m-kp74). Core 0.29 requires Laravel
+13.46.0 or later in the 13.x line, and the pinned candidate `4bb1dc3`
+requires that floor.
 Production Composer metadata contains no candidate repositories, replacements or
 dependency aliases. The dev-main alias names only this companion's own development line.
 
@@ -36,13 +37,14 @@ templates. Inherited native capability fields do not imply registered tools or
 prompts. Resource tests assert identifiers, real read data, null/availability
 flags on undecryptable fields, absence of ciphertext and unchanged stored rows.
 
-At the tested MCP 1.0.0 source, the `2026-07-28` request metadata keys are
+At MCP 1.2.1, the `2026-07-28` request metadata keys are
 `io.modelcontextprotocol/protocolVersion` and
 `io.modelcontextprotocol/clientCapabilities`. HTTP mirrors protocol, method and
 resource URI in `MCP-Protocol-Version`, `MCP-Method` and `MCP-Name`. Responses retain
 JSON-RPC IDs and native result metadata. The missing-capabilities test retains
-the protocol key: omitting both keys invokes native legacy mode, not validation
-of a new-protocol request.
+the protocol key. With both keys absent, [MCP 1.0.0 header middleware](https://github.com/laravel/mcp/blob/cfa4f38f82873eeb6848527883545f98f871e229/src/Server/Middleware/ValidateMcpHeaders.php)
+passed the request through as legacy. At 1.2.1 the middleware returns HTTP 400
+with code `-32602` if that request carries the `2026-07-28` protocol header.
 
 | Failure | Native JSON-RPC code | HTTP status |
 | --- | --- | --- |
@@ -54,11 +56,11 @@ of a new-protocol request.
 | Malformed JSON | -32700 | 400 |
 
 These are the native error semantics, preserved rather than normalized by this
-companion. Official source: [MCP Server](https://github.com/laravel/mcp/blob/cfa4f38f82873eeb6848527883545f98f871e229/src/Server.php),
-[resource serialization](https://github.com/laravel/mcp/blob/cfa4f38f82873eeb6848527883545f98f871e229/src/Server/Methods/ReadResource.php),
-[response errors](https://github.com/laravel/mcp/blob/cfa4f38f82873eeb6848527883545f98f871e229/src/Server/Methods/Concerns/InteractsWithResponses.php),
-[HTTP headers](https://github.com/laravel/mcp/blob/cfa4f38f82873eeb6848527883545f98f871e229/src/Server/Middleware/ValidateMcpHeaders.php),
-and [HTTP statuses](https://github.com/laravel/mcp/blob/cfa4f38f82873eeb6848527883545f98f871e229/src/Server/Transport/HttpTransport.php).
+companion. Official source: [MCP Server](https://github.com/laravel/mcp/blob/a8057f222549e42384d49482042d762a547aaf2a/src/Server.php),
+[resource serialization](https://github.com/laravel/mcp/blob/a8057f222549e42384d49482042d762a547aaf2a/src/Server/Methods/ReadResource.php),
+[response errors](https://github.com/laravel/mcp/blob/a8057f222549e42384d49482042d762a547aaf2a/src/Server/Methods/Concerns/InteractsWithResponses.php),
+[HTTP headers](https://github.com/laravel/mcp/blob/a8057f222549e42384d49482042d762a547aaf2a/src/Server/Middleware/ValidateMcpHeaders.php),
+and [HTTP statuses](https://github.com/laravel/mcp/blob/a8057f222549e42384d49482042d762a547aaf2a/src/Server/Transport/HttpTransport.php).
 
 ## Dependency proof
 
@@ -67,11 +69,11 @@ and [HTTP statuses](https://github.com/laravel/mcp/blob/cfa4f38f82873eeb68485278
 | Retained core 0.26 candidate | `e25842cab4291837dcce2ff6f4815e58feab9079` | `^0.11.2` |
 | Core 0.27 candidate | `48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b` | `^1.0` |
 | Core 0.28 candidate | `269f749102f8d4c525c12e5486c3f57893d78d6b` | `^1.0` |
-| Core 0.29 candidate | `d191246eef3793854ec0612190877b4cd1fdab27` | `^1.0` |
+| Core 0.29 candidate | `4bb1dc38ea39ce1f78a56220e4693359613fe281` | `^1.0` |
 
 Native minimum pins are AI 1.0.0
-`101c7ea33cd8569d82570f753fbf38e48b7d3d95` and MCP 1.0.0
-`cfa4f38f82873eeb6848527883545f98f871e229`. The verifier checks stable versions,
+`101c7ea33cd8569d82570f753fbf38e48b7d3d95` and MCP 1.2.1
+`a8057f222549e42384d49482042d762a547aaf2a`. The verifier checks stable versions,
 official immutable source/archive references, lock/installed agreement and the
 resolved core's actual AI constraint. Negative controls reject wrong generations,
 wrong minimum references, missing evidence, forks, replaced archives and drift.
@@ -81,14 +83,14 @@ adoption-minimum and adoption-current; plus PHP 8.5 core0.20–0.23. Four lanes 
 PHP 8.4/8.5 × native1-minimum/current (core 0.27), and four further lanes cover
 PHP 8.4/8.5 × native1-028-minimum/current (core 0.28), and four more cover
 PHP 8.4/8.5 × native1-029-minimum/current (core 0.29), for twenty-four lanes overall.
-Every lane resolves MCP 1.x and runs the Feature suite. The existing branch-naming
+Every lane requires MCP `^1.2.1` and runs the Feature suite. The existing branch-naming
 gate remains. The published0.25, adoption-current, native1-current,
 native1-028-current and native1-029-current lanes also run analysis/lint.
 
 To reproduce a candidate lane, use a disposable checkout, save its production
 manifest, fetch the frozen core manifest the workflow pins for that lane (core
 0.27 `48ad4ef` for native1-*, core 0.28 `269f749` for native1-028-*, core 0.29
-`d191246` for native1-029-*), then run the commands below, substituting the lane
+`4bb1dc3` for native1-029-*), then run the commands below, substituting the lane
 being reproduced (for example `native1-029-minimum`) for `native1-minimum`:
 
 ```sh
@@ -138,18 +140,19 @@ runtime lanes passed at the reviewed component head in [Actions run 35952942926]
 the v0.3.0 `native1-028` lanes are proven by this companion's CI on the v0.3.0
 compatibility pull request.
 
-For v0.4.0, on PHP 8.5.13, two isolated Composer solves of the `native1-029` lanes
-passed lock/installed verification and the full Feature suite (39 tests, 195
-assertions each):
+Before the v0.4.0 floors were raised, both `native1-029` lanes passed
+lock/installed verification and the full Feature suite on PHP 8.5.13
+(39 tests, 195 assertions each). The table distinguishes those results from
+the current requirements.
 
-| Lane | Resolved core / AI / MCP / Laravel | Additional gates |
-| --- | --- | --- |
-| native1-029-minimum | candidate 0.29.0 / 1.0.0 / 1.0.0 / 13.44.1 | analysis, lint |
-| native1-029-current | candidate 0.29.0 / 1.6.0 / 1.3.0 / 13.46.0 | analysis, lint |
+| Lane | Previously resolved core / AI / MCP / Laravel | Required MCP / Laravel | Additional gates |
+| --- | --- | --- | --- |
+| native1-029-minimum | candidate 0.29.0 / 1.0.0 / 1.0.0 / 13.44.1 | 1.2.1 / 13.46.0 | analysis, lint |
+| native1-029-current | candidate 0.29.0 / 1.6.0 / 1.3.0 / 13.46.0 | `^1.2.1` / `^13.46.0` | analysis, lint |
 
 The dependency guard suite passed fourteen positive lane models and 1,301 negative
-controls, including one that rejects a v0.28 core on the v0.29 lane. The 0.29 lanes also
-reject a resolved Laravel below core 0.29's 13.44.1 floor. Fault probes (a wrong
+controls, including one that rejects a v0.28 core on the v0.29 lane. The 0.29 lanes now
+reject a resolved Laravel below core 0.29's 13.46.0 floor. Fault probes (a wrong
 v0.29 pin; a verifier weakened to accept a v0.28 core on the v0.29 lane) failed and
 passed again after byte-exact restoration. These are local results; the hosted
 `native1-029` lane run on the v0.4.0 compatibility pull request is still pending.
