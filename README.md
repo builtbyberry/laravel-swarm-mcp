@@ -143,7 +143,7 @@ v0.2.0 compatibility work was validated against pinned core `v0.26.0` / AI
 stable dependencies. v0.3.0 extends this to the frozen core `v0.28.0` candidate
 (`269f749`, release/v0.28.0) with native AI 1.x, adding two `native1-028` lanes
 for twenty runtime lanes overall. v0.4.0 adds the frozen core `v0.29.0` candidate
-(`d191246`, release/v0.29.0) with native AI 1.x, adding two `native1-029` lanes
+(`22d76f3`, release/v0.29.0) with native AI 1.x, adding two `native1-029` lanes
 for twenty-four runtime lanes overall. All runtime
 lanes use native MCP `^1.0`; the existing branch-naming gate remains. Tests exercise
 authenticated native HTTP discovery, exact primitive inventory, all six resource

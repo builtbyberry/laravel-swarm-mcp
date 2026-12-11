@@ -7,7 +7,7 @@ candidate `269f749102f8d4c525c12e5486c3f57893d78d6b` (release/v0.28.0) with the
 same native AI 1.x and MCP `^1.0` lines; no runtime, MCP-contract or schema change.
 v0.4.0 additionally adds core `^0.29` (durable real-time dispatch and relay cost),
 validated against the frozen core `v0.29.0` candidate
-`d191246eef3793854ec0612190877b4cd1fdab27` (release/v0.29.0) on the same lines;
+`22d76f33e70f84c5fbf6b43da967358b02bb62a8` (release/v0.29.0) on the same lines;
 core 0.29 raises its own Laravel floor to 13.44.1, and this companion needs no
 runtime, MCP-contract or schema change for it.
 Production Composer metadata contains no candidate repositories, replacements or
@@ -67,7 +67,7 @@ and [HTTP statuses](https://github.com/laravel/mcp/blob/cfa4f38f82873eeb68485278
 | Retained core 0.26 candidate | `e25842cab4291837dcce2ff6f4815e58feab9079` | `^0.11.2` |
 | Core 0.27 candidate | `48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b` | `^1.0` |
 | Core 0.28 candidate | `269f749102f8d4c525c12e5486c3f57893d78d6b` | `^1.0` |
-| Core 0.29 candidate | `d191246eef3793854ec0612190877b4cd1fdab27` | `^1.0` |
+| Core 0.29 candidate | `22d76f33e70f84c5fbf6b43da967358b02bb62a8` | `^1.0` |
 
 Native minimum pins are AI 1.0.0
 `101c7ea33cd8569d82570f753fbf38e48b7d3d95` and MCP 1.0.0
@@ -88,7 +88,7 @@ native1-028-current and native1-029-current lanes also run analysis/lint.
 To reproduce a candidate lane, use a disposable checkout, save its production
 manifest, fetch the frozen core manifest the workflow pins for that lane (core
 0.27 `48ad4ef` for native1-*, core 0.28 `269f749` for native1-028-*, core 0.29
-`d191246` for native1-029-*), then run the commands below, substituting the lane
+`22d76f3` for native1-029-*), then run the commands below, substituting the lane
 being reproduced (for example `native1-029-minimum`) for `native1-minimum`:
 
 ```sh
