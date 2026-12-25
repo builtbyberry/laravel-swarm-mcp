@@ -24,7 +24,7 @@ ciphertext or a failed read.
 ## Requirements
 
 - PHP `^8.4`
-- `builtbyberry/laravel-swarm` `^0.19` through `^0.29` (core 0.29 requires Laravel 13.46.0 or later in the 13.x line)
+- `builtbyberry/laravel-swarm` `^0.19` through `^0.30` (core 0.29 and later require Laravel 13.46.0 or later in the 13.x line; core 0.30 also requires `laravel/ai` `^1.3.0`)
 - `laravel/mcp` `^1.2.1`. Version 1.2.1 is the first release clear of the OAuth redirect and MCP client SSRF advisories PKSA-5q4v-xk3h-245g, PKSA-88pq-9bwm-q4nh and PKSA-dy2g-9q4m-kp74.
 
 Version 0.2 requires native Laravel MCP 1.x. See [Upgrading](UPGRADING.md) for

@@ -38,14 +38,16 @@ $published = [
     '0.22' => ['315b654e0f4b65e09389537607b5ce7e9038ec8a', '0.9.0', '^0.9'],
     '0.23' => ['e3ca8b30af3b50592b2f15e1cc1130ecddad66fb', '0.9.0', '^0.9'],
     '0.25' => [PUBLISHED_REF, '0.10.3', '^0.10.3'],
+    '0.30' => [PUBLISHED_030_REF, '1.3.0', '^1.3.0'],
 ];
 foreach (LANES as $lane) {
     $adoption = str_starts_with($lane, 'adoption-');
     $native1 = str_starts_with($lane, 'native1-');
     $core028 = str_contains($lane, '-028');
     $core029 = str_contains($lane, '-029');
+    $core030 = str_starts_with($lane, 'published-0.30-');
     $isCandidate = $adoption || $native1;
-    $minor = isset(HISTORICAL[$lane]) ? substr($lane, 5) : ($lane === 'lowest' ? '0.19' : '0.25');
+    $minor = isset(HISTORICAL[$lane]) ? substr($lane, 5) : ($lane === 'lowest' ? '0.19' : ($core030 ? '0.30' : '0.25'));
     [$coreRef, $aiVersion, $aiConstraint] = $adoption
         ? [CANDIDATE_REF, '0.11.2', '^0.11.2']
         : $published[$minor];
@@ -58,8 +60,8 @@ foreach (LANES as $lane) {
     }
     $set = packages([
         package(CORE, $native1 ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : '0.27.0')) : ($adoption ? '0.26.0' : 'v'.$minor.'.0'), $coreRef),
-        package('laravel/ai', 'v'.$aiVersion, $native1 ? NATIVE1_AI_MINIMUM_REF : ($adoption ? AI_MINIMUM_REF : str_repeat('a', 40))),
-        package('laravel/framework', $core029 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
+        package('laravel/ai', 'v'.$aiVersion, $core030 ? PUBLISHED_030_AI_MINIMUM_REF : ($native1 ? NATIVE1_AI_MINIMUM_REF : ($adoption ? AI_MINIMUM_REF : str_repeat('a', 40)))),
+        package('laravel/framework', $core029 || $core030 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
         package('laravel/mcp', 'v1.2.1', MCP_MINIMUM_REF),
     ]);
     $set[CORE]['require']['laravel/ai'] = $aiConstraint;
@@ -71,7 +73,7 @@ foreach (LANES as $lane) {
     check($lane !== 'published-0.25' || $prepared['require'][CORE] === '0.25.0', 'Published lane must stay pinned.');
 
     check($prepared['require']['laravel/mcp'] === (str_ends_with($lane, '-minimum') ? '1.2.1' : '^1.2.1'), 'Wrong MCP lane constraint.');
-    check($lane !== 'native1-029-minimum' || $prepared['require-dev']['laravel/framework'] === '13.46.0', 'Wrong core 0.29 Laravel minimum pin.');
+    check(! in_array($lane, ['native1-029-minimum', 'published-0.30-minimum'], true) || $prepared['require-dev']['laravel/framework'] === '13.46.0', 'Wrong core 0.29 Laravel minimum pin.');
 
     // Mutate the Composer evidence shape, both independently and in agreement.
     foreach (array_keys($set) as $name) {
@@ -136,7 +138,7 @@ foreach (LANES as $lane) {
     rejects(fn () => verify($bad, $set, $lane), 'installed/lock core AI contract mismatch');
     rejects(fn () => verify($bad, $bad, $lane), 'unsatisfied actual core AI contract');
     $controls += 3;
-    foreach ($isCandidate ? [] : ($lane === 'published-0.25' ? ['0.10.0', '0.11.2'] : ['0.10.3']) as $incompatibleAi) {
+    foreach ($isCandidate ? [] : ($lane === 'published-0.25' ? ['0.10.0', '0.11.2'] : ($core030 ? ['1.0.0', '1.2.3'] : ['0.10.3'])) as $incompatibleAi) {
         $bad = $set;
         $bad['laravel/ai']['version'] = $incompatibleAi;
         rejects(fn () => verify($bad, $bad, $lane), 'official stable AI outside resolved core contract');
@@ -172,8 +174,25 @@ foreach (LANES as $lane) {
         rejects(fn () => verify($bad, $bad, $lane), 'MCP above the exact minimum');
         $controls++;
     }
+    if ($core030) {
+        check($prepared['require'][CORE] === '0.30.0' && ! isset($prepared['repositories']), 'Core 0.30 lanes must install the published package.');
+        check($prepared['require-dev']['laravel/ai'] === ($lane === 'published-0.30-minimum' ? '1.3.0' : '^1.3.0'), 'Wrong core 0.30 AI lane pin.');
+        $bad = $set;
+        $bad[CORE] = array_replace($set[CORE], package(CORE, '0.29.0', NATIVE1_CANDIDATE_029_REF));
+        rejects(fn () => verify($bad, $bad, $lane), 'previous core generation');
+        $bad = $set;
+        $bad['laravel/ai']['version'] = 'v1.2.3';
+        rejects(fn () => verify($bad, $bad, $lane), 'AI below the core 0.30 minimum');
+        $bad = $set;
+        $bad[CORE]['require']['laravel/ai'] = '^1.0';
+        rejects(fn () => verify($bad, $bad, $lane), 'stale core AI contract');
+        $bad = $set;
+        $bad['laravel/framework'] = package('laravel/framework', 'v13.45.0', str_repeat('b', 40));
+        rejects(fn () => verify($bad, $bad, $lane), 'Laravel below the core 0.30 minimum');
+        $controls += 4;
+    }
     $differentInstalled = $set;
-    $differentInstalled['laravel/framework'] = package('laravel/framework', 'v13.17.0', str_repeat('e', 40));
+    $differentInstalled['laravel/framework'] = package('laravel/framework', $core029 || $core030 ? 'v13.46.1' : 'v13.17.0', str_repeat('e', 40));
     rejects(fn () => verify($set, $differentInstalled, $lane), 'valid installed package differs from lock');
     $controls++;
     foreach ([CORE, 'laravel/ai', 'laravel/mcp'] as $name) {

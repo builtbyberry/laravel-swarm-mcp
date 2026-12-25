@@ -15,8 +15,11 @@ const NATIVE1_AI_MINIMUM_REF = '101c7ea33cd8569d82570f753fbf38e48b7d3d95';
 const MCP_MINIMUM_REF = 'a8057f222549e42384d49482042d762a547aaf2a';
 const PUBLISHED_REF = 'be7df78e8fde12362cfff9007cfe723d572a5e4f';
 const AI_MINIMUM_REF = 'ee2c5162838d440c4e2e629ea93c8c87e838eaed';
+// Published core v0.30.0 and the lowest official AI release it accepts.
+const PUBLISHED_030_REF = '5016a82c6f86f6c3df8f0401114b952e5d2d721a';
+const PUBLISHED_030_AI_MINIMUM_REF = '6837b4c557f67e04e8a13d882fe7724032278c27';
 const HISTORICAL = ['core-0.20' => '0.20.*', 'core-0.21' => '0.21.*', 'core-0.22' => '0.22.*', 'core-0.23' => '0.23.*'];
-const LANES = ['lowest', 'published-0.25', 'adoption-minimum', 'adoption-current', 'native1-minimum', 'native1-current', 'native1-028-minimum', 'native1-028-current', 'native1-029-minimum', 'native1-029-current', 'core-0.20', 'core-0.21', 'core-0.22', 'core-0.23'];
+const LANES = ['lowest', 'published-0.25', 'adoption-minimum', 'adoption-current', 'native1-minimum', 'native1-current', 'native1-028-minimum', 'native1-028-current', 'native1-029-minimum', 'native1-029-current', 'published-0.30-minimum', 'published-0.30-current', 'core-0.20', 'core-0.21', 'core-0.22', 'core-0.23'];
 
 function check(bool $condition, string $message): void
 {
@@ -33,12 +36,19 @@ function readJson(string $path): array
 function prepare(array $root, string $lane, ?array $candidate): array
 {
     check(in_array($lane, LANES, true), 'Unknown compatibility lane.');
-    check(($root['require'][CORE] ?? null) === '^0.19 || ^0.20 || ^0.21 || ^0.22 || ^0.23 || ^0.24 || ^0.25 || ^0.26 || ^0.27 || ^0.28 || ^0.29', 'Keep the complete supported core range.');
+    check(($root['require'][CORE] ?? null) === '^0.19 || ^0.20 || ^0.21 || ^0.22 || ^0.23 || ^0.24 || ^0.25 || ^0.26 || ^0.27 || ^0.28 || ^0.29 || ^0.30', 'Keep the complete supported core range.');
     check(($root['require']['laravel/mcp'] ?? null) === '^1.2.1', 'Expected native MCP ^1.2.1.');
     if (isset(HISTORICAL[$lane])) {
         $root['require'][CORE] = HISTORICAL[$lane];
     } elseif ($lane === 'published-0.25') {
         $root['require'][CORE] = '0.25.0';
+    } elseif (str_starts_with($lane, 'published-0.30-')) {
+        $root['require'][CORE] = '0.30.0';
+        $root['require-dev']['laravel/ai'] = $lane === 'published-0.30-minimum' ? '1.3.0' : '^1.3.0';
+        if ($lane === 'published-0.30-minimum') {
+            $root['require']['laravel/mcp'] = '1.2.1';
+            $root['require-dev']['laravel/framework'] = '13.46.0';
+        }
     } elseif (str_starts_with($lane, 'adoption-') || str_starts_with($lane, 'native1-')) {
         $native1 = str_starts_with($lane, 'native1-');
         $core028 = str_contains($lane, '-028');
@@ -81,6 +91,7 @@ function verify(array $locked, array $installed, string $lane): array
     $native1 = str_starts_with($lane, 'native1-');
     $core028 = str_contains($lane, '-028');
     $core029 = str_contains($lane, '-029');
+    $core030 = str_starts_with($lane, 'published-0.30-');
     $evidence = [];
     foreach ([CORE, 'laravel/ai', 'laravel/framework', 'laravel/mcp'] as $name) {
         $lock = $locked[$name] ?? [];
@@ -99,7 +110,9 @@ function verify(array $locked, array $installed, string $lane): array
             && ($actual['dist']['reference'] ?? null) === $ref
             && ($actual['dist']['url'] ?? null) === "https://api.github.com/repos/{$repository}/zipball/{$ref}", "{$name}: expected matching official archive.");
         if ($name === CORE) {
-            if ($native1 || $adoption || $lane === 'published-0.25') {
+            if ($core030) {
+                check($version === '0.30.0' && $ref === PUBLISHED_030_REF, 'Expected published core v0.30.0 at its tag commit.');
+            } elseif ($native1 || $adoption || $lane === 'published-0.25') {
                 check($version === ($native1 ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : '0.27.0')) : ($adoption ? '0.26.0' : '0.25.0')), 'Wrong core version for lane.');
                 check($ref === ($native1 ? ($core029 ? NATIVE1_CANDIDATE_029_REF : ($core028 ? NATIVE1_CANDIDATE_028_REF : NATIVE1_CANDIDATE_REF)) : ($adoption ? CANDIDATE_REF : PUBLISHED_REF)), 'Wrong core source for lane.');
             } elseif (isset(HISTORICAL[$lane])) {
@@ -117,11 +130,16 @@ function verify(array $locked, array $installed, string $lane): array
             if ($native1 && str_ends_with($lane, '-minimum')) {
                 check($version === '1.0.0' && $ref === NATIVE1_AI_MINIMUM_REF, 'Expected exact official AI 1 minimum.');
             }
+        } elseif ($name === 'laravel/ai' && $core030) {
+            check(Semver::satisfies($version, '^1.3.0'), 'Core 0.30 requires official stable AI ^1.3.0.');
+            if ($lane === 'published-0.30-minimum') {
+                check($version === '1.3.0' && $ref === PUBLISHED_030_AI_MINIMUM_REF, 'Expected exact official AI minimum for core 0.30.');
+            }
         } elseif ($name === 'laravel/framework') {
             check(str_starts_with($version, '13.'), 'Expected Laravel 13.');
-            if ($core029) {
-                check(version_compare($version, '13.46.0', '>='), 'Core 0.29 requires Laravel 13.46.0 or later.');
-                check($lane !== 'native1-029-minimum' || $version === '13.46.0', 'Expected Laravel 13.46.0 on the core 0.29 minimum lane.');
+            if ($core029 || $core030) {
+                check(version_compare($version, '13.46.0', '>='), 'Core 0.29 and later require Laravel 13.46.0 or later.');
+                check(! str_ends_with($lane, '-minimum') || $version === '13.46.0', 'Expected Laravel 13.46.0 on the core 0.29 and later minimum lanes.');
             }
         } elseif ($name === 'laravel/mcp') {
             check(Semver::satisfies($version, '^1.2.1'), 'Expected Laravel MCP ^1.2.1.');
@@ -134,6 +152,7 @@ function verify(array $locked, array $installed, string $lane): array
 
     $constraint = $locked[CORE]['require']['laravel/ai'] ?? null;
     check(is_string($constraint) && ($installed[CORE]['require']['laravel/ai'] ?? null) === $constraint, 'Installed core AI contract differs from lock or is absent.');
+    check(! $core030 || $constraint === '^1.3.0', 'Expected the core 0.30 AI contract.');
     check(Semver::satisfies($installed['laravel/ai']['version'], $constraint), 'AI does not satisfy the resolved core contract.');
 
     return $evidence;
