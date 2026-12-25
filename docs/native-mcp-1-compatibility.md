@@ -82,10 +82,13 @@ CI retains twelve runtime lanes: PHP 8.4/8.5 × lowest, published-0.25,
 adoption-minimum and adoption-current; plus PHP 8.5 core0.20–0.23. Four lanes cover
 PHP 8.4/8.5 × native1-minimum/current (core 0.27), and four further lanes cover
 PHP 8.4/8.5 × native1-028-minimum/current (core 0.28), and four more cover
-PHP 8.4/8.5 × native1-029-minimum/current (core 0.29), for twenty-four lanes overall.
+PHP 8.4/8.5 × native1-029-minimum/current (core 0.29), for twenty-four lanes at
+v0.4.0. v0.5.0 adds PHP 8.4/8.5 × published-0.30-minimum/current, which install the
+published core v0.30.0 from Packagist, for twenty-eight lanes overall.
 Every lane requires MCP `^1.2.1` and runs the Feature suite. The existing branch-naming
 gate remains. The published0.25, adoption-current, native1-current,
-native1-028-current and native1-029-current lanes also run analysis/lint.
+native1-028-current, native1-029-current and published-0.30-current lanes also run
+analysis/lint.
 
 To reproduce a candidate lane, use a disposable checkout, save its production
 manifest, fetch the frozen core manifest the workflow pins for that lane (core
@@ -156,3 +159,19 @@ reject a resolved Laravel below core 0.29's 13.46.0 floor. Fault probes (a wrong
 v0.29 pin; a verifier weakened to accept a v0.28 core on the v0.29 lane) failed and
 passed again after byte-exact restoration. These are local results; the hosted
 `native1-029` lane run on the v0.4.0 compatibility pull request is still pending.
+
+## v0.5.0 core 0.30 addendum
+
+The `published-0.30` lanes install the published core v0.30.0
+(`5016a82c6f86f6c3df8f0401114b952e5d2d721a`) from Packagist, with no injected package
+metadata. Both passed lock/installed verification and the full Feature suite on PHP 8.5
+(39 tests, 195 assertions each):
+
+| Lane | Resolved core / AI / MCP / Laravel | Additional gates |
+| --- | --- | --- |
+| published-0.30-minimum | published 0.30.0 / 1.3.0 / 1.2.1 / 13.46.0 | none |
+| published-0.30-current | published 0.30.0 / 1.7.0 / 1.4.0 / 13.49.0 | analysis, lint |
+
+The dependency guard suite passed sixteen positive lane models and 1,520 negative
+controls, including ones that reject core v0.29, `laravel/ai` 1.2.3 and Laravel 13.45.0
+on the 0.30 lanes.
