@@ -144,7 +144,8 @@ stable dependencies. v0.3.0 extends this to the frozen core `v0.28.0` candidate
 (`269f749`, release/v0.28.0) with native AI 1.x, adding two `native1-028` lanes
 for twenty runtime lanes overall. v0.4.0 adds the frozen core `v0.29.0` candidate
 (`4bb1dc3`, release/v0.29.0) with native AI 1.x, adding two `native1-029` lanes
-for twenty-four runtime lanes overall. All runtime
+for twenty-four runtime lanes overall. v0.5.0 adds two `published-0.30` lanes that
+install the published core `v0.30.0` from Packagist, for twenty-eight. All runtime
 lanes use native MCP `^1.2.1`. Tests exercise
 authenticated native HTTP discovery, exact primitive inventory, all six resource
 reads, protocol errors and guest rejection. See [native MCP compatibility

@@ -7,9 +7,9 @@ and Laravel 13.46.0 or later, and has a migration: follow core's "Upgrading to
 v0.30.0" section, including its order of the upgrade. Update core and this
 package in the same `composer update`. This package needs no action of its own.
 
-With core 0.30, a paused durable run that also has an open wait has the status
-`paused` in `swarm://runs` and `swarm://runs/{runId}`. Earlier core versions
-reported it as `waiting`.
+With core 0.30, calling `wait()` or `dispatchChildSwarm()` on a paused durable run
+leaves its status as `paused` in `swarm://runs` and `swarm://runs/{runId}`. Earlier
+core versions changed it to `waiting`.
 
 ## 0.3.x to 0.4.0
 
