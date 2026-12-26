@@ -1,6 +1,6 @@
 # Upgrading
 
-## Unreleased
+## 0.5.x to 0.6.0
 
 Laravel Swarm 0.19 to 0.25 is no longer supported. Upgrade core to 0.26 or later before
 you update this package, following core's own upgrade guide, or stay on v0.5 of this
