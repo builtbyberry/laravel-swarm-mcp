@@ -137,15 +137,20 @@ composer analyse    # PHPStan (level 8)
 composer lint       # Pint
 ```
 
-CI retains historical core lanes and the published core `v0.25.0` baseline. The
-v0.2.0 compatibility work was validated against pinned core `v0.26.0` / AI
+CI runs eleven dependency lanes on PHP 8.4 and 8.5, for twenty-two jobs.
+Composer no longer installs `laravel/ai` 0.11.2 and earlier, or 1.0.0 through 1.2.3, by default because of security advisories. The minimum lanes therefore
+use AI 0.11.3 with core 0.26, and AI 1.3.0 with core 0.27 to 0.29. Core 0.19 to 0.25 is still
+allowed by `composer.json` but is no longer tested, because every AI release those versions
+accept is blocked.
+
+The v0.2.0 compatibility work was validated against pinned core `v0.26.0` / AI
 `^0.11.2` and core `v0.27.0` / AI `^1.0` candidates at minimum and current
 stable dependencies. v0.3.0 extends this to the frozen core `v0.28.0` candidate
 (`269f749`, release/v0.28.0) with native AI 1.x, adding two `native1-028` lanes
 for twenty runtime lanes overall. v0.4.0 adds the frozen core `v0.29.0` candidate
 (`4bb1dc3`, release/v0.29.0) with native AI 1.x, adding two `native1-029` lanes
 for twenty-four runtime lanes overall. v0.5.0 adds two `published-0.30` lanes that
-install the published core `v0.30.0` from Packagist, for twenty-eight. All runtime
+install the published core `v0.30.0` from Packagist, for twenty-eight at v0.5.0. All runtime
 lanes use native MCP `^1.2.1`. Tests exercise
 authenticated native HTTP discovery, exact primitive inventory, all six resource
 reads, protocol errors and guest rejection. See [native MCP compatibility

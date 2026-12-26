@@ -71,22 +71,21 @@ and [HTTP statuses](https://github.com/laravel/mcp/blob/a8057f222549e42384d49482
 | Core 0.28 candidate | `269f749102f8d4c525c12e5486c3f57893d78d6b` | `^1.0` |
 | Core 0.29 candidate | `4bb1dc38ea39ce1f78a56220e4693359613fe281` | `^1.0` |
 
-Native minimum pins are AI 1.0.0
-`101c7ea33cd8569d82570f753fbf38e48b7d3d95` and MCP 1.2.1
+The minimum pins are AI 0.11.3 `6c76e9177ebc538b9de369eaf9d87719ddcd2013` for core 0.26,
+AI 1.3.0 `6837b4c557f67e04e8a13d882fe7724032278c27` for later cores, and MCP 1.2.1
 `a8057f222549e42384d49482042d762a547aaf2a`. The verifier checks stable versions,
 official immutable source/archive references, lock/installed agreement and the
 resolved core's actual AI constraint. Negative controls reject wrong generations,
 wrong minimum references, missing evidence, forks, replaced archives and drift.
 
-CI retains twelve runtime lanes: PHP 8.4/8.5 × lowest, published-0.25,
-adoption-minimum and adoption-current; plus PHP 8.5 core0.20–0.23. Four lanes cover
+CI runs six core 0.26 lanes: PHP 8.4/8.5 × lowest, adoption-minimum and
+adoption-current. Four lanes cover
 PHP 8.4/8.5 × native1-minimum/current (core 0.27), and four further lanes cover
 PHP 8.4/8.5 × native1-028-minimum/current (core 0.28), and four more cover
-PHP 8.4/8.5 × native1-029-minimum/current (core 0.29), for twenty-four lanes at
-v0.4.0. v0.5.0 adds PHP 8.4/8.5 × published-0.30-minimum/current, which install the
-published core v0.30.0 from Packagist, for twenty-eight lanes overall.
+PHP 8.4/8.5 × native1-029-minimum/current (core 0.29). v0.5.0 added PHP 8.4/8.5 × published-0.30-minimum/current, which install the
+published core v0.30.0 from Packagist, for twenty-two lanes overall.
 Every lane requires MCP `^1.2.1` and runs the Feature suite. The existing branch-naming
-gate remains. The published0.25, adoption-current, native1-current,
+gate remains. The adoption-current, native1-current,
 native1-028-current, native1-029-current and published-0.30-current lanes also run
 analysis/lint.
 
@@ -175,3 +174,24 @@ metadata. Both passed lock/installed verification and the full Feature suite on 
 The dependency guard suite passed sixteen positive lane models and 1,520 negative
 controls, including ones that reject core v0.29, `laravel/ai` 1.2.3 and Laravel 13.45.0
 on the 0.30 lanes.
+
+## Lanes removed after v0.5.0
+
+Composer no longer installs `laravel/ai` 0.11.2 and earlier, or 1.0.0 through 1.2.3, by default because of security advisories.
+Core 0.19 to 0.25 accepts only blocked AI releases, so the published-0.25 and
+core0.20–0.23 lanes could not install and were removed. The lowest lane now resolves core
+0.26.0, and the minimum pins moved from AI 0.11.2 and 1.0.0 to 0.11.3 and 1.3.0. The
+results above are the earlier runs and were not repeated.
+
+On PHP 8.5 these lanes passed lock/installed verification and the full Feature suite
+(39 tests, 195 assertions each):
+
+| Lane | Resolved core / AI / MCP / Laravel |
+| --- | --- |
+| lowest | published 0.26.0 / 0.11.3 / 1.2.1 / 13.46.0 |
+| adoption-minimum | candidate 0.26.0 / 0.11.3 / 1.2.1 / 13.46.0 |
+| native1-minimum | candidate 0.27.0 / 1.3.0 / 1.2.1 / 13.46.0 |
+| native1-028-minimum | candidate 0.28.0 / 1.3.0 / 1.2.1 / 13.46.0 |
+| native1-029-minimum | candidate 0.29.0 / 1.3.0 / 1.2.1 / 13.46.0 |
+
+The dependency guard suite passed eleven positive lane models and 1,069 negative controls.
