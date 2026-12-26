@@ -23,7 +23,6 @@ jobs:
           - '8.5'
         dependencies:
           - lowest
-          - published-0.25
           - adoption-minimum
           - adoption-current
           - native1-minimum
@@ -60,7 +59,7 @@ jobs:
         if: startsWith(matrix.dependencies, 'adoption-')
         shell: bash
         run: |
-          curl --fail --silent --show-error --location \
+          curl --fail --silent --show-error --location --retry 8 \
             https://raw.githubusercontent.com/builtbyberry/laravel-swarm/e25842cab4291837dcce2ff6f4815e58feab9079/composer.json \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
@@ -69,7 +68,7 @@ jobs:
         if: matrix.dependencies == 'native1-minimum' || matrix.dependencies == 'native1-current'
         shell: bash
         run: |
-          curl --fail --silent --show-error --location \
+          curl --fail --silent --show-error --location --retry 8 \
             https://raw.githubusercontent.com/builtbyberry/laravel-swarm/48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b/composer.json \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
@@ -79,7 +78,7 @@ jobs:
         if: startsWith(matrix.dependencies, 'native1-028-')
         shell: bash
         run: |
-          curl --fail --silent --show-error --location \
+          curl --fail --silent --show-error --location --retry 8 \
             https://raw.githubusercontent.com/builtbyberry/laravel-swarm/269f749102f8d4c525c12e5486c3f57893d78d6b/composer.json \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
@@ -89,13 +88,13 @@ jobs:
         if: startsWith(matrix.dependencies, 'native1-029-')
         shell: bash
         run: |
-          curl --fail --silent --show-error --location \
+          curl --fail --silent --show-error --location --retry 8 \
             https://raw.githubusercontent.com/builtbyberry/laravel-swarm/4bb1dc38ea39ce1f78a56220e4693359613fe281/composer.json \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
 
       - name: Install current stable dependencies
-        if: matrix.dependencies == 'published-0.25' || matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current' || matrix.dependencies == 'published-0.30-current'
+        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current' || matrix.dependencies == 'published-0.30-current'
         run: composer update --prefer-stable --prefer-dist --no-interaction --no-progress
 
       - name: Install lowest dependencies
@@ -112,52 +111,11 @@ jobs:
         run: composer test
 
       - name: Execute static analysis
-        if: matrix.dependencies == 'published-0.25' || matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current' || matrix.dependencies == 'published-0.30-current'
+        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current' || matrix.dependencies == 'published-0.30-current'
         run: |
           vendor/bin/phpstan clear-result-cache
           composer analyse
 
       - name: Execute code style check
-        if: matrix.dependencies == 'published-0.25' || matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current' || matrix.dependencies == 'published-0.30-current'
+        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'native1-current' || matrix.dependencies == 'native1-028-current' || matrix.dependencies == 'native1-029-current' || matrix.dependencies == 'published-0.30-current'
         run: composer lint
-
-  intermediate-core-compatibility:
-    name: PHP 8.5 - Laravel Swarm ${{ matrix.core }}
-    runs-on: ubuntu-24.04
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - core: '0.20.*'
-            lane: core-0.20
-          - core: '0.21.*'
-            lane: core-0.21
-          - core: '0.22.*'
-            lane: core-0.22
-          - core: '0.23.*'
-            lane: core-0.23
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.5'
-          tools: composer:v2
-          ini-values: memory_limit=1G
-
-      - name: Install exact core minor
-        run: |
-          php .github/scripts/compatibility.php prepare '${{ matrix.lane }}'
-          composer update --prefer-stable --prefer-dist --no-interaction --no-progress
-
-      - name: Verify installed and locked dependencies
-        run: php .github/scripts/compatibility.php verify '${{ matrix.lane }}'
-
-      - name: Execute tests
-        run: composer test
