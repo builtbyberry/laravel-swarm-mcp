@@ -1,5 +1,11 @@
 # Upgrading
 
+## Unreleased
+
+Laravel Swarm 0.19 to 0.25 is no longer supported. Upgrade core to 0.26 or later before
+you update this package, following core's own upgrade guide, or stay on v0.5 of this
+package until you can. If you already use core 0.26 or later, no action is needed.
+
 ## 0.4.x to 0.5.0
 
 Laravel Swarm `^0.30` is now supported. It requires `laravel/ai` 1.3.0 or later

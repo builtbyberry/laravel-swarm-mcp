@@ -180,7 +180,8 @@ on the 0.30 lanes.
 By default, Composer no longer resolves to `laravel/ai` 0.11.2 and earlier, or 1.0.0 through
 1.2.3, because of security advisories.
 Core 0.19 to 0.25 accepts only blocked AI releases, so the published-0.25 and
-core0.20–0.23 lanes could not install and were removed. The lowest lane now resolves core
+core0.20–0.23 lanes could not install and were removed, and those core versions are no
+longer supported. The lowest lane now resolves core
 0.26.0, and the minimum pins moved from AI 0.11.2 and 1.0.0 to 0.11.3 and 1.3.0. The
 results above are the earlier runs and were not repeated.
 
@@ -195,4 +196,4 @@ On PHP 8.5 these lanes passed lock/installed verification and the full Feature s
 | native1-028-minimum | candidate 0.28.0 / 1.3.0 / 1.2.1 / 13.46.0 |
 | native1-029-minimum | candidate 0.29.0 / 1.3.0 / 1.2.1 / 13.46.0 |
 
-The dependency guard suite passed eleven positive lane models and 1,075 negative controls.
+The dependency guard suite passed eleven positive lane models and 1,076 negative controls.

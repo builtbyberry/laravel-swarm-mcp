@@ -24,7 +24,7 @@ ciphertext or a failed read.
 ## Requirements
 
 - PHP `^8.4`
-- `builtbyberry/laravel-swarm` `^0.19` through `^0.30` (core 0.29 and later require Laravel 13.46.0 or later in the 13.x line; core 0.30 also requires `laravel/ai` `^1.3.0`)
+- `builtbyberry/laravel-swarm` `^0.26` through `^0.30` (core 0.29 and later require Laravel 13.46.0 or later in the 13.x line; core 0.30 also requires `laravel/ai` `^1.3.0`)
 - `laravel/mcp` `^1.2.1`. Version 1.2.1 is the first release clear of the OAuth redirect and MCP client SSRF advisories PKSA-5q4v-xk3h-245g, PKSA-88pq-9bwm-q4nh and PKSA-dy2g-9q4m-kp74.
 
 Version 0.2 requires native Laravel MCP 1.x. See [Upgrading](UPGRADING.md) for
@@ -140,9 +140,9 @@ composer lint       # Pint
 CI runs eleven dependency lanes on PHP 8.4 and 8.5, for twenty-two jobs.
 By default, Composer no longer resolves to `laravel/ai` 0.11.2 and earlier, or 1.0.0 through
 1.2.3, because of security advisories. The minimum lanes therefore
-use AI 0.11.3 with core 0.26, and AI 1.3.0 with core 0.27 to 0.29. Core 0.19 to 0.25 is still
-allowed by `composer.json` but is no longer tested, because every AI release those versions
-accept is blocked.
+use AI 0.11.3 with core 0.26, and AI 1.3.0 with core 0.27 to 0.29. Core 0.25 and
+earlier is not supported, because every AI release those versions accept is blocked. Applications
+on those versions can stay on v0.5 of this package until they upgrade core.
 
 The v0.2.0 compatibility work was validated against pinned core `v0.26.0` / AI
 `^0.11.2` and core `v0.27.0` / AI `^1.0` candidates at minimum and current
