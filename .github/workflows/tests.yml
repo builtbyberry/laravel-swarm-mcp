@@ -59,7 +59,7 @@ jobs:
         if: startsWith(matrix.dependencies, 'adoption-')
         shell: bash
         run: |
-          curl --fail --silent --show-error --location --retry 5 \
+          curl --fail --silent --show-error --location --retry 8 \
             https://raw.githubusercontent.com/builtbyberry/laravel-swarm/e25842cab4291837dcce2ff6f4815e58feab9079/composer.json \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
@@ -68,7 +68,7 @@ jobs:
         if: matrix.dependencies == 'native1-minimum' || matrix.dependencies == 'native1-current'
         shell: bash
         run: |
-          curl --fail --silent --show-error --location --retry 5 \
+          curl --fail --silent --show-error --location --retry 8 \
             https://raw.githubusercontent.com/builtbyberry/laravel-swarm/48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b/composer.json \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
@@ -78,7 +78,7 @@ jobs:
         if: startsWith(matrix.dependencies, 'native1-028-')
         shell: bash
         run: |
-          curl --fail --silent --show-error --location --retry 5 \
+          curl --fail --silent --show-error --location --retry 8 \
             https://raw.githubusercontent.com/builtbyberry/laravel-swarm/269f749102f8d4c525c12e5486c3f57893d78d6b/composer.json \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
@@ -88,7 +88,7 @@ jobs:
         if: startsWith(matrix.dependencies, 'native1-029-')
         shell: bash
         run: |
-          curl --fail --silent --show-error --location --retry 5 \
+          curl --fail --silent --show-error --location --retry 8 \
             https://raw.githubusercontent.com/builtbyberry/laravel-swarm/4bb1dc38ea39ce1f78a56220e4693359613fe281/composer.json \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"

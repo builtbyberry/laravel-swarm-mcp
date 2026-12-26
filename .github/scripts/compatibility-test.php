@@ -32,7 +32,7 @@ $root = readJson($argv[1] ?? __DIR__.'/../../composer.json');
 $candidate = ['name' => CORE, 'require' => ['laravel/ai' => '^0.11.2']];
 $controls = 0;
 $published = [
-    '0.26' => ['84f611f39354b24fbaddc7ae092b96da2605bf76', '0.11.3', '^0.11.2'],
+    '0.26' => [PUBLISHED_026_REF, '0.11.3', '^0.11.2'],
     '0.30' => [PUBLISHED_030_REF, '1.3.0', '^1.3.0'],
 ];
 foreach (LANES as $lane) {
@@ -55,7 +55,7 @@ foreach (LANES as $lane) {
     }
     $set = packages([
         package(CORE, $native1 ? ($core029 ? '0.29.0' : ($core028 ? '0.28.0' : '0.27.0')) : ($adoption ? '0.26.0' : 'v'.$minor.'.0'), $coreRef),
-        package('laravel/ai', 'v'.$aiVersion, $core030 ? PUBLISHED_030_AI_MINIMUM_REF : ($native1 ? NATIVE1_AI_MINIMUM_REF : ($adoption ? AI_MINIMUM_REF : str_repeat('a', 40)))),
+        package('laravel/ai', 'v'.$aiVersion, $core030 ? PUBLISHED_030_AI_MINIMUM_REF : ($native1 ? NATIVE1_AI_MINIMUM_REF : AI_MINIMUM_REF)),
         package('laravel/framework', $core029 || $core030 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
         package('laravel/mcp', 'v1.2.1', MCP_MINIMUM_REF),
     ]);
@@ -172,7 +172,16 @@ foreach (LANES as $lane) {
         $bad = $set;
         $bad[CORE]['version'] = 'v0.25.0';
         rejects(fn () => verify($bad, $bad, $lane), 'core below the oldest installable line');
-        $controls++;
+        $bad = $set;
+        $bad[CORE] = array_replace($set[CORE], package(CORE, '0.26.0', CANDIDATE_REF));
+        rejects(fn () => verify($bad, $bad, $lane), 'unpublished candidate as published core');
+        $controls += 2;
+        foreach (['0.10.3' => str_repeat('a', 40), '0.11.2' => str_repeat('a', 40), '1.3.0' => NATIVE1_AI_MINIMUM_REF] as $wrongAi => $wrongAiRef) {
+            $bad = $set;
+            $bad['laravel/ai'] = package('laravel/ai', 'v'.$wrongAi, $wrongAiRef);
+            rejects(fn () => verify($bad, $bad, $lane), 'AI outside the lowest core 0.26 resolution');
+            $controls++;
+        }
     }
     if ($isCandidate && str_ends_with($lane, '-minimum')) {
         $bad = $set;
@@ -202,7 +211,7 @@ foreach (LANES as $lane) {
     rejects(fn () => verify($set, $differentInstalled, $lane), 'valid installed package differs from lock');
     $controls++;
     foreach ([CORE, 'laravel/ai', 'laravel/mcp'] as $name) {
-        if (($name === CORE && $lane === 'lowest') || ($name !== CORE && ! str_ends_with($lane, '-minimum'))) {
+        if ($name !== CORE && ! str_ends_with($lane, '-minimum') && ! ($name === 'laravel/ai' && $lane === 'lowest')) {
             continue;
         }
         $bad = $set;
